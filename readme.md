@@ -79,6 +79,18 @@ This project integrates multiple sensors on the ATmega2560 PRO (Embed) board, in
 
 ---
 
+### 5. **NEO-6M GPS Module (UART)**
+
+| NEO-6M GPS Pin | ATmega2560 Pin                 |
+| -------------- | ------------------------------ |
+| VCC            | 5V (or 3.3V if required)       |
+| GND            | GND                            |
+| TXD            | 19 (RX2) _(GPS TX → Mega RX1)_ |
+| RXD            | 18 (TX2) _(GPS RX → Mega TX1)_ |
+| PPS            | optional / unused              |
+
+---
+
 ## 📖 Notes
 
 - Use **3.3V** for BME680 VCC unless the breakout allows 5V.
