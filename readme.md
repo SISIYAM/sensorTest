@@ -91,6 +91,43 @@ This project integrates multiple sensors on the ATmega2560 PRO (Embed) board, in
 
 ---
 
+## OV2640 Camera Pin Connection
+
+| Camera Pin | ATmega Pro 2560 Pin | Description        |
+| ---------- | ------------------- | ------------------ |
+| CS         | D10                 | Camera Chip Select |
+| MOSI       | D51                 | SPI MOSI           |
+| MISO       | D50                 | SPI MISO           |
+| SCK        | D52                 | SPI Clock          |
+| SDA        | SDA (D20)           | I2C Data           |
+| SCL        | SCL (D21)           | I2C Clock          |
+| VCC        | 5V                  | Power              |
+| GND        | GND                 | Ground             |
+
+---
+
+## SD Card Pin Connection
+
+| SD Pin | ATmega Pro 2560 Pin |
+| ------ | ------------------- |
+| CS     | D4                  |
+| MOSI   | D51                 |
+| MISO   | D50                 |
+| SCK    | D52                 |
+| VCC    | 5V                  |
+| GND    | GND                 |
+
+---
+
+## GPS to ATmega Pro 2560 Pin Connection
+
+| GPS Pin | ATmega Pro 2560 Pin | Label in Your Image |
+| ------- | ------------------- | ------------------- |
+| VCC     | 5V                  | 5V Output           |
+| GND     | GND                 | GND                 |
+| TX      | Pin 19              | RXD1 / INT2         |
+| RX      | Pin 18              | TXD1 / INT3         |
+
 ## 📖 Notes
 
 - Use **3.3V** for BME680 VCC unless the breakout allows 5V.
