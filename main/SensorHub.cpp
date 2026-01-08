@@ -7,6 +7,12 @@ SensorHub::SensorHub() :
 {
     accX = accY = accZ = 0;
 
+    gpsLat = gpsLng = gpsAlt = 0;
+    gpsSat = 0;
+    gpsSpeedKmph = 0;
+    gpsHdop = 99.99f;
+    gpsFix = false;
+
     // Gas sensor pins
     pinRED = A0;
     pinNOx = A1;
@@ -72,7 +78,7 @@ void SensorHub::begin() {
 
     // ---- GPS MODULE ----
     Serial.print("GPS Module: ");
-    Serial1.begin(9600);
+    Serial1.begin(GPS_BAUD);
     delay(500);
 
     if (Serial1.available()) {
@@ -97,6 +103,9 @@ void SensorHub::update() {
     readL3G4200D();
     readUV();
     readGas();
+}
+
+void SensorHub::pollGPS() {
     readGPS();
 }
 
@@ -165,16 +174,76 @@ void SensorHub::readGas() {
 
 /* ---- GPS ---- */
 void SensorHub::readGPS() {
-    while (Serial1.available())
+    while (Serial1.available()) {
         gps.encode(Serial1.read());
+    }
 
-    if (gps.location.isValid()) {
+    gpsFix = gps.location.isValid() && gps.location.age() < 2000;
+
+    if (gpsFix) {
         gpsLat = gps.location.lat();
         gpsLng = gps.location.lng();
     }
 
-    if (gps.altitude.isValid())
+    if (gps.altitude.isValid()) {
         gpsAlt = gps.altitude.meters();
+    }
 
-    gpsSat = gps.satellites.value();
+    if (gps.speed.isValid()) {
+        gpsSpeedKmph = gps.speed.kmph();
+    }
+
+    gpsSat = gps.satellites.isValid() ? gps.satellites.value() : 0;
+    gpsHdop = gps.hdop.isValid() ? gps.hdop.hdop() : 99.99f;
+}
+
+void SensorHub::printGPS() {
+    bool fix = gps.location.isValid() && gps.location.age() < 2000;
+
+    if (fix) {
+        Serial.println("----- GPS FIX OK -----");
+
+        Serial.print("Latitude  : ");
+        Serial.println(gps.location.lat(), 6);
+
+        Serial.print("Longitude : ");
+        Serial.println(gps.location.lng(), 6);
+
+        Serial.print("Altitude  : ");
+        Serial.print(gps.altitude.meters());
+        Serial.println(" m");
+
+        Serial.print("Speed     : ");
+        Serial.print(gps.speed.kmph());
+        Serial.println(" km/h");
+
+        Serial.print("Satellites: ");
+        Serial.println(gps.satellites.value());
+
+        Serial.print("HDOP      : ");
+        Serial.println(gps.hdop.hdop());
+
+        Serial.print("Time (UTC): ");
+        if (gps.time.isValid()) {
+            char t[16];
+            sprintf(t, "%02d:%02d:%02d",
+                    gps.time.hour(),
+                    gps.time.minute(),
+                    gps.time.second());
+            Serial.println(t);
+        } else {
+            Serial.println("N/A");
+        }
+
+    } else {
+        Serial.println("----- NO GPS FIX -----");
+
+        Serial.print("Satellites: ");
+        Serial.println(gps.satellites.isValid() ? gps.satellites.value() : 0);
+
+        Serial.print("HDOP      : ");
+        Serial.println(gps.hdop.isValid() ? gps.hdop.hdop() : 99.99);
+    }
+
+    Serial.println();
 }

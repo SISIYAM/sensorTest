@@ -17,6 +17,10 @@ public:
     void begin();
     void update();
 
+    void pollGPS();
+
+    void printGPS();
+
     float accX, accY, accZ;
     float magX, magY, magZ;
     float bmpTemp, bmpPressure;
@@ -30,8 +34,13 @@ public:
 
     double gpsLat, gpsLng, gpsAlt;
     int gpsSat;
+    float gpsSpeedKmph;
+    float gpsHdop;
+    bool gpsFix;
 
 private:
+    static const uint32_t GPS_BAUD = 9600;
+
     // Pins
     int pinRED;
     int pinNOx;
